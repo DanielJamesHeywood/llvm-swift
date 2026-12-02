@@ -1,3 +1,5 @@
+import SystemPackage
+
 import LLVMC
 
 public final class LLVMTargetMachine {
@@ -21,6 +23,27 @@ public final class LLVMTargetMachine {
     @inlinable
     public func makeDataLayout() -> LLVMDataLayout {
         LLVMDataLayout(_rawDataLayout: LLVMCreateTargetDataLayout(_rawTargetMachine))
+    }
+    
+    @inlinable
+    public func write(
+        _ module: LLVMModule,
+        to path: FilePath,
+        as fileType: LLVMCodeGenerationFileType
+    ) throws(LLVMError) {
+        var rawMessage = nil as UnsafeMutablePointer<CChar>?
+        guard LLVMTargetMachineEmitToFile(
+            _rawTargetMachine,
+            module._rawModule,
+            path.string,
+            fileType._rawFileType,
+            &rawMessage
+        ) == 0 else {
+            defer {
+                LLVMDisposeMessage(rawMessage)
+            }
+            throw LLVMError(_rawMessage: rawMessage!)
+        }
     }
 }
 
