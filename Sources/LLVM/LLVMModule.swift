@@ -10,10 +10,17 @@ public final class LLVMModule {
     public let context: LLVMContext
     
     @inlinable
-    public init(id: String = "", in context: LLVMContext) {
+    public init(id: String = "", triple: String? = nil, dataLayout: LLVMDataLayout? = nil, in context: LLVMContext) {
         precondition(!id.contains("\0"), "Unexpected character \"\\0\" in \(id.debugDescription)")
         self._rawModule = LLVMModuleCreateWithNameInContext(id, context._rawContext)
         self.context = context
+        if let triple {
+            precondition(!triple.contains("\0"), "Unexpected character \"\\0\" in \(triple.debugDescription)")
+            LLVMSetTarget(_rawModule, triple)
+        }
+        if let dataLayout {
+            LLVMSetModuleDataLayout(_rawModule, dataLayout._rawDataLayout)
+        }
     }
     
     @inlinable
