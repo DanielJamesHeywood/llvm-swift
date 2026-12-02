@@ -14,6 +14,11 @@ public final class LLVMDataLayout {
     deinit {
         LLVMDisposeTargetData(_rawDataLayout)
     }
+    
+    @inlinable
+    public func pointerSize(forAddressSpace addressSpace: Int = 0) -> Int {
+        Int(LLVMPointerSizeForAS(_rawDataLayout, UInt32(addressSpace)))
+    }
 }
 
 extension LLVMDataLayout: Equatable {
