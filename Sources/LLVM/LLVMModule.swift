@@ -57,19 +57,13 @@ public final class LLVMModule {
     }
     
     @inlinable
-    public func writeIR(to path: FilePath) throws {
-        let descriptor = try FileDescriptor.open(
-            path,
-            .writeOnly,
-            options: [.create, .truncate],
-            permissions: [.ownerReadWrite, .groupRead, .otherRead]
-        )
-        try descriptor.closeAfter {
-            let rawMessage = LLVMPrintModuleToString(_rawModule) as UnsafeMutablePointer<CChar>
+    public func writeIR(to path: FilePath) throws(LLVMError) {
+        var rawMessage = nil as UnsafeMutablePointer<CChar>?
+        guard LLVMPrintModuleToFile(_rawModule, path.string, &rawMessage) == 0 else {
             defer {
                 LLVMDisposeMessage(rawMessage)
             }
-            try descriptor.writeAll(String(cString: rawMessage).utf8)
+            throw LLVMError(_rawMessage: rawMessage!)
         }
     }
 }
